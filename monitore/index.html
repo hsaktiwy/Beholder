@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>monitore</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 9h3l2-6 3 11 2-5h4' fill='none' stroke='%23338ced' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f3f4f6;--panel:#fff;--line:#dcdfe4;--ink:#191919;--mut:#5d6470;--accent:#2370cd;--on:#fff;--s1:#257de0;--s2:#f47230;--good:#006c10;--warn:#8a5a00;--bad:#b3261e;--wbg:#fff4d6;--bbg:#fde7e6;--hover:#eef2f8;--track:#e6e9ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101214;--panel:#191919;--line:#30343a;--ink:#efefef;--mut:#a0a6b0;--accent:#6aabf1;--on:#101214;--s1:#338ced;--s2:#e76624;--good:#4cc95f;--warn:#fbb315;--bad:#ff8a84;--wbg:#33280c;--bbg:#3d1917;--hover:#23272d;--track:#2c3036}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101214;--panel:#191919;--line:#30343a;--ink:#efefef;--mut:#a0a6b0;--accent:#6aabf1;--on:#101214;--s1:#338ced;--s2:#e76624;--good:#4cc95f;--warn:#fbb315;--bad:#ff8a84;--wbg:#33280c;--bbg:#3d1917;--hover:#23272d;--track:#2c3036}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+code,.m,td{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,monospace;font-size:12.5px}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 16px}
+.top b{font-size:16px}.top .sp{flex:1}
+.mut{color:var(--mut)}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.acc{color:var(--accent)}
+nav{display:flex;overflow-x:auto;padding:0 10px}
+nav button{border:0;background:none;padding:8px 12px;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap;color:var(--mut)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+button{cursor:pointer}button:hover{background:var(--hover)}button.pri{background:var(--accent);color:var(--on);border-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input{min-width:0}
+#banner{display:none;padding:9px 16px;gap:10px;align-items:center}
+#banner.warning{display:flex;background:var(--wbg)}#banner.critical{display:flex;background:var(--bbg)}
+#banner div{flex:1;min-width:0;overflow-wrap:anywhere}
+main{padding:16px;max-width:1700px;margin:auto}
+h2{font-size:15px;margin:22px 0 8px}h2:first-child{margin-top:0}h2 small{font-weight:400;color:var(--mut);margin-left:6px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.card h3{margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+.big{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.chart{position:relative;height:92px;margin-top:6px;touch-action:pan-y}.chart svg{width:100%;height:100%;display:block;overflow:visible}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px #0003}
+.key{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:5px}
+.lg{font-size:12px;color:var(--mut);display:flex;gap:12px}
+.wrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th{font-size:12px;text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:7px 10px;white-space:nowrap}
+th button{border:0;background:none;padding:0;font-weight:600;font-size:12px;color:inherit}th button.on{color:var(--accent)}
+td{padding:4px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--hover)}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.w{white-space:nowrap}
+td button{padding:1px 8px;font:12px system-ui,sans-serif}.link{border:0;background:none;padding:0;color:var(--accent);font:inherit;text-align:left}.link:hover{text-decoration:underline;background:none}
+.bar{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--track);overflow:hidden;vertical-align:middle;margin-right:6px}.bar i{display:block;height:100%;background:var(--s1)}.bar i.hi{background:#f18a59}.bar i.max{background:#dc3c3d}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px 14px;font-size:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
+pre{margin:0;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:420px;overflow:auto}
+.old td{color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(900px,94vw);max-height:86vh;padding:16px}dialog::backdrop{background:#0008}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0}dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:12.5px}
+#toasts{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:9;max-width:min(380px,92vw)}
+.toast{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;box-shadow:0 4px 16px #0004;overflow-wrap:anywhere}.toast.critical{border-left-color:#dc3c3d}.toast.warning{border-left-color:#fbb315}
+@media(max-width:1000px){.p3{display:none}}@media(max-width:700px){header{position:static}.p2{display:none}main{padding:10px}.top{padding:8px 10px}td,th{padding:5px 7px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><b>monitore</b><span id="host" class="mut"></span><span class="sp"></span><span id="live" class="mut" role="status">connecting</span>
+    <button id="pause">Pause</button><button id="snap" class="pri">Save snapshot</button><button id="bell">Notify me</button>
+    <select id="accent" aria-label="Accent colour"></select><select id="theme" aria-label="Theme"><option value="">Auto theme</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+  <div id="banner" role="alert"><div></div><button id="bshow">Show</button><button id="back">Seen</button></div>
+  <nav role="tablist" id="nav"></nav>
+</header>
+<main id="main"></main>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+// Every value shown here (process names, paths, log lines) is untrusted: h() only ever creates text nodes.
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(3))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e}
+const store={get(k){try{return localStorage.getItem("monitore."+k)||""}catch{return""}},set(k,v){try{localStorage.setItem("monitore."+k,v)}catch{}}};
+let key="";try{key=sessionStorage.getItem("key")||""}catch{}
+const m=location.hash.match(/key=([\w-]+)/);if(m){key=m[1];try{sessionStorage.setItem("key",key)}catch{}history.replaceState(null,"","/")}
+async function api(path,body){const r=await fetch("/api/"+path,{method:body?"POST":"GET",headers:{"X-Key":key},body:body?JSON.stringify(body):undefined});if(path.startsWith("download")&&r.ok)return r.blob();const j=await r.json();if(!r.ok){const e=Error(j.error);e.code=r.status;throw e}return j}
+const human=(n,s="B")=>{if(n==null)return"-";let i=0;while(n>=1024&&i<5){n/=1024;i++}return(i?n.toFixed(1):Math.round(n))+" "+["","K","M","G","T","P"][i]+s};
+const clock=t=>new Date(t*1000).toLocaleTimeString([],{hour12:false}),full=t=>new Date(t*1000).toLocaleString([],{hour12:false});
+const dur=s=>{s|=0;const d=s/86400|0,H=s%86400/3600|0,M=s%3600/60|0;return d?d+"d "+H+"h":H?H+"h "+M+"m":M+"m "+s%60+"s"};
+const ep=(a,p)=>(a.includes(":")?"["+a+"]":a)+":"+p;
+const TABS=["Overview","Processes","Network","Disks","Watch","Alerts","Software","Access","Activity","Snapshots","Doctor"];
+let S=null,slow={},rev="",hist=[],tab=TABS.includes(store.get("tab"))?store.get("tab"):"Overview",paused=false,down=false,lastId=null,dirty=true;
+const ui={q:"",sort:"cpu",mine:false,access:null,snaps:null,diff:null,file:"",proc:"",path:"",a:"",b:"now"};
+function toast(t,cls=""){const e=h("div",{class:"toast "+cls},t);$("#toasts").append(e);setTimeout(()=>e.remove(),cls==="critical"?15000:6000);while($("#toasts").children.length>4)$("#toasts").firstChild.remove()}
+const act=(fn,ok)=>async()=>{try{await fn();if(ok)toast(ok);tick(true)}catch(e){toast(e.message,"warning")}};
+
+// --- building blocks
+const bar=(p,w)=>h("span",{class:"bar",style:w?"width:"+w+"px":null},h("i",{class:p>=90?"max":p>=75?"hi":"",style:"width:"+Math.min(100,p||0)+"%"}));
+const H=(t,s)=>h("h2",{},t,s!=null&&h("small",{},s));
+// cols: [title, cell(row), class, sortKey]
+function table(cols,rows,opt={}){if(!rows||!rows.length)return h("div",{class:"card mut"},opt.empty||"Nothing to show.");
+  return h("div",{class:"wrap"},h("table",{},h("thead",{},h("tr",{},cols.map(c=>h("th",{class:c[2]},c[3]?h("button",{class:ui.sort===c[3]?"on":"","data-k":"s"+c[3],onclick:()=>{ui.sort=c[3];render()}},c[0]+(ui.sort===c[3]?" ▾":"")):c[0])))),
+    h("tbody",{},rows.map(r=>h("tr",{class:opt.cls&&opt.cls(r)},cols.map(c=>h("td",{class:c[2]},c[1](r))))))))}
+const cap=n=>(S.caps.find(c=>c.name===n)||{}).reason;
+function chart(title,now,series,max,fmt){
+  const W=300,Ht=92,d=hist,box=h("div",{class:"chart"}),top=max||Math.max(1024,...d.flatMap(p=>series.map(s=>p[s.k])))*1.1,ns="http://www.w3.org/2000/svg";
+  const t0=d.length?d[0].t:0,t1=d.length?d[d.length-1].t:1,x=t=>t1>t0?(t-t0)/(t1-t0)*W:W,y=v=>Ht-2-v/top*(Ht-6);
+  const el=(n,a)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const svg=el("svg",{viewBox:`0 0 ${W} ${Ht}`,preserveAspectRatio:"none",role:"img","aria-label":title+": "+now});
+  for(const f of[0,.5,1])svg.append(el("line",{x1:0,x2:W,y1:y(top*f),y2:y(top*f),stroke:"var(--line)","vector-effect":"non-scaling-stroke"}));
+  for(const s of series){if(d.length>1)svg.append(el("polyline",{points:d.map(p=>x(p.t).toFixed(1)+","+y(p[s.k]).toFixed(1)).join(" "),fill:"none",stroke:s.c,"stroke-width":2,"stroke-linejoin":"round","vector-effect":"non-scaling-stroke"}))}
+  const cross=el("line",{y1:0,y2:Ht,stroke:"var(--mut)","vector-effect":"non-scaling-stroke",visibility:"hidden"});svg.append(cross);
+  const tip=h("div",{class:"tip",hidden:true});box.append(svg,tip);
+  box.addEventListener("pointermove",e=>{if(!d.length)return;const r=box.getBoundingClientRect(),t=t0+(e.clientX-r.left)/r.width*(t1-t0);let p=d[0];for(const q of d)if(Math.abs(q.t-t)<Math.abs(p.t-t))p=q;
+    const px=x(p.t);cross.setAttribute("x1",px);cross.setAttribute("x2",px);cross.setAttribute("visibility","visible");tip.hidden=false;hover=true;
+    tip.replaceChildren(...series.map(s=>h("div",{},h("i",{class:"key",style:"background:"+s.c}),h("b",{},fmt(p[s.k]))," "+s.n)),h("div",{class:"mut"},clock(p.t)));
+    const f=px/W;tip.style.left=f>.5?"":f*100+2+"%";tip.style.right=f>.5?(1-f)*100+2+"%":""});
+  box.addEventListener("pointerleave",()=>{tip.hidden=true;cross.setAttribute("visibility","hidden");hover=false});
+  return h("div",{class:"card"},h("h3",{},title),h("div",{class:"big"},now),series.length>1&&h("div",{class:"lg"},series.map(s=>h("span",{},h("i",{class:"key",style:"background:"+s.c}),s.n+" "+fmt((d[d.length-1]||{})[s.k]||0)))),box,h("div",{class:"lg"},h("span",{},d.length>1?"last "+dur(t1-t0):"collecting"),h("span",{style:"margin-left:auto"},"top "+fmt(top))))}
+let hover=false;
+const SEV={critical:["bad","⛔ critical"],warning:["warn","⚠ warning"],info:["acc","ℹ info"]};
+const over=a=>a.condition&&!a.active;
+function alertTable(list){return table([["When",a=>clock(a.last),"w"],["Level",a=>h("span",{class:over(a)||a.acked?"mut":SEV[a.severity][0]},SEV[a.severity][1]),"w"],
+  ["What",a=>[(a.watched?"★ ":"")+a.title+(a.count>1?" (x"+a.count+")":""),h("div",{class:"mut"},a.detail)]],["Status",a=>over(a)?"resolved":a.acked?"seen":a.condition?"ongoing":"new","w p2"],
+  ["",a=>[!a.acked&&h("button",{"data-k":"a"+a.id,onclick:act(()=>api("ack",{id:a.id}))},"Seen")," ",h("button",{"data-k":"m"+a.id,title:"Never show this alert again",onclick:act(()=>api("mute",{key:a.key}),"Muted. You can undo it in the Watch tab.")},"Mute")],"w"]],list,{empty:"All quiet: no alert.",cls:a=>over(a)||a.acked?"old":""})}
+async function showProc(pid){try{const d=await api("process?pid="+pid),p=d.process,row=(k,v)=>v&&[h("dt",{},k),h("dd",{},v)];
+  const box=$("#dlg");box.replaceChildren(h("div",{},h("div",{class:"tools"},h("b",{},p.name+" · pid "+p.pid),h("span",{style:"flex:1"}),h("button",{onclick:act(()=>api("watch",{kind:"proc",value:p.name}),"Watching "+p.name)},"Watch this program"),h("button",{onclick:()=>box.close()},"Close")),
+    h("dl",{},row("Command",p.cmd||"["+p.name+"]"),row("Program",p.exe||"hidden"),row("User",p.user+" ("+p.uid+")"),row("Started",full(p.started)),row("Folder",d.cwd),row("Memory",human(p.rss)+", "+p.threads+" threads"),row("Service group",d.cgroup),
+      row("Parents",d.ancestry.map(a=>a.name+"("+a.pid+")").join(" › ")),row("Children",d.children.map(a=>a.name+"("+a.pid+")").join(", ")),row("Disk",d.io&&"read "+human(d.io.read_bytes)+", written "+human(d.io.write_bytes)),
+      Object.entries(d.denied).map(([k,v])=>row("No "+k,h("span",{class:"warn"},v)))),
+    d.sockets.length?[H("Network"),sockTable(d.sockets)]:"",d.files&&d.files.length?[H("Open files",d.files.length),h("pre",{},d.files.map(f=>f.fd+"  "+f.target).join("\n"))]:""));if(!box.open)box.showModal()}catch(e){toast(e.message,"warning")}}
+const plink=(pid,name)=>h("button",{class:"link","data-k":"p"+pid+name,onclick:()=>showProc(pid)},name);
+const sockTable=l=>table([["Proto",s=>s.proto,"p3"],["Local",s=>ep(s.laddr,s.lport)],["Remote",s=>s.rport?ep(s.raddr,s.rport):s.state==="LISTEN"?(/^(127\.|::1$)/.test(s.laddr)?h("span",{class:"mut"},"this machine only"):h("span",{class:"warn"},"open to the network")):"-"],["State",s=>h("span",{class:s.state==="LISTEN"?"acc":s.state==="ESTABLISHED"?"good":"mut"},s.state),"p2"],
+  ["User",s=>s.user,"p2"],["Rate",s=>s.rate?human(s.rate,"B/s"):"","n p3"],["Total in / out",s=>s.rx==null?"":human(s.rx)+" / "+human(s.tx),"n p3"],["Process",s=>s.pid?plink(s.pid,s.name+" ("+s.pid+")"):h("span",{class:"mut"},s.inode?"hidden (other user)":"-")]],l);
+function search(ph){return h("input",{"data-k":"q",type:"search",placeholder:ph,"aria-label":ph,value:ui.q,oninput:e=>{ui.q=e.target.value;render()}})}
+const hit=t=>!ui.q||t.toLowerCase().includes(ui.q.toLowerCase());
+const field=(k,ph)=>h("input",{"data-k":k,placeholder:ph,"aria-label":ph,value:ui[k],style:"flex:1;max-width:440px",oninput:e=>ui[k]=e.target.value});
+const form=(fn,...kids)=>h("form",{class:"tools",onsubmit:e=>{e.preventDefault();fn()}},kids);
+const diskTable=l=>table([["Folder",x=>h("span",{class:"acc"},x.mount)],["Type",x=>x.fstype,"p2"],["Used",x=>x.percent==null?h("span",{class:x.error?"bad":"mut"},x.error||"no size"):[bar(x.percent,70),x.percent.toFixed(0)+"%"],"w"],["Size",x=>human(x.used)+" / "+human(x.total),"n p2"],
+  ["You",x=>x.writable&&!x.options.includes("ro")?h("span",{class:"good"},"may write"):"read only","p3 w"],["Options",x=>x.options.filter(o=>["ro","noexec","nosuid"].includes(o)).join(" "),"p3"],["Unusual",x=>h("span",{class:"warn"},x.notes.join("; "))]],l);
+
+// --- pages
+const P={
+Overview(){const c=S.cpu||{total:0,cores:[]},M=S.mem||{percent:0},l=hist[hist.length-1]||{},odd=(slow.mounts||[]).filter(x=>x.notes.length&&x.category!=="pseudo");
+  const open=S.alerts.filter(a=>!a.acked&&!over(a));
+  const facts=[["Load",S.load.map(x=>x.toFixed(2)).join("  ")],["Swap",(M.swap_percent||0)+"%"],["Processes",S.procs.length],["Listening ports",S.sockets.filter(s=>s.state==="LISTEN").length],["Sessions",(slow.users||[]).length],S.psi&&["Waiting for cpu / memory / disk",[S.psi.cpu,S.psi.memory,S.psi.io].map(x=>x.toFixed(0)+"%").join(" / ")],(slow.temps||[]).length&&["Hottest sensor",Math.max(...slow.temps.map(t=>t.c)).toFixed(0)+" °C"],["This monitor's CPU",S.self_cpu+"%"]].filter(Boolean);
+  return[h("div",{class:"grid"},chart("Processor",c.total.toFixed(0)+"%",[{k:"cpu",n:"cpu",c:"var(--s1)"}],100,v=>v.toFixed(0)+"%"),chart("Memory",M.percent.toFixed(0)+"%",[{k:"mem",n:"used",c:"var(--s1)"}],100,v=>v.toFixed(0)+"%"),
+    chart("Network",human((l.rx||0)+(l.tx||0),"B/s"),[{k:"rx",n:"down",c:"var(--s1)"},{k:"tx",n:"up",c:"var(--s2)"}],0,v=>human(v,"B/s")),chart("Disk",human((l.read||0)+(l.write||0),"B/s"),[{k:"read",n:"read",c:"var(--s1)"},{k:"write",n:"write",c:"var(--s2)"}],0,v=>human(v,"B/s"))),
+  H("Needs attention",open.length),alertTable(open.slice(0,6)),
+  h("div",{class:"grid",style:"margin-top:22px"},h("div",{class:"card"},h("h3",{},"Cores"),h("div",{class:"cores",style:"margin-top:8px"},c.cores.map((p,i)=>h("span",{class:"w"},bar(p,80),i+": "+p.toFixed(0)+"%")))),h("div",{class:"card"},h("h3",{},"Right now"),h("dl",{},facts.map(f=>[h("dt",{},f[0]),h("dd",{},f[1])])))),
+  H("Busiest processes"),procTable([...S.procs].sort((a,b)=>b.cpu-a.cpu||b.rss-a.rss).slice(0,8),false),H("Unusual filesystems",odd.length),diskTable(odd)]},
+Processes(){const me=slow.host.uid,K={cpu:(a,b)=>b.cpu-a.cpu||b.rss-a.rss,mem:(a,b)=>b.rss-a.rss,pid:(a,b)=>a.pid-b.pid,user:(a,b)=>a.user.localeCompare(b.user)||a.pid-b.pid,time:(a,b)=>b.time-a.time,start:(a,b)=>b.start-a.start,name:(a,b)=>(a.cmd||a.name).localeCompare(b.cmd||b.name)};
+  const l=S.procs.filter(p=>(!ui.mine||p.uid===me)&&hit(p.pid+" "+p.user+" "+p.name+" "+p.cmd)).sort(K[ui.sort]||K.cpu);
+  return[h("div",{class:"tools"},search("Filter by name, user, pid"),h("label",{},h("input",{type:"checkbox","data-k":"mine",checked:ui.mine,onchange:e=>{ui.mine=e.target.checked;render()}})," Only mine"),h("span",{class:"mut"},l.length+" of "+S.procs.length),cap("processes")&&h("span",{class:"mut"},"· "+cap("processes"))),procTable(l,true)]},
+Network(){const l=S.sockets.filter(s=>hit([s.proto,s.laddr,s.lport,s.raddr,s.rport,s.state,s.user,s.name].join(" "))).sort((a,b)=>(b.state==="LISTEN")-(a.state==="LISTEN")||(b.state==="ESTABLISHED")-(a.state==="ESTABLISHED")||a.lport-b.lport);
+  return[H("Interfaces"),table([["Name",i=>h("span",{class:i.promisc?"bad":"acc"},i.name+(i.promisc?" PROMISCUOUS":""))],["State",i=>i.state],["Down",i=>human((S.net_rates[i.name]||{}).rx||0,"B/s"),"n"],["Up",i=>human((S.net_rates[i.name]||{}).tx||0,"B/s"),"n"],["Total in / out",i=>human((S.net[i.name]||{}).rx)+" / "+human((S.net[i.name]||{}).tx),"n p2"],["Addresses",i=>i.addrs.join("  "),"p2"],["Hardware",i=>i.mac,"p3"]],slow.interfaces),
+    h("dl",{},h("dt",{},"Gateway"),h("dd",{},(slow.routes||[]).filter(r=>r.default).map(r=>r.gateway+" via "+r.iface).join(", ")||"-"),h("dt",{},"DNS"),h("dd",{},(slow.dns||[]).join(", ")||"-"),h("dt",{},"Neighbours"),h("dd",{},(slow.arp||[]).map(n=>n.ip+" = "+n.mac).join(", ")||"-")),
+    H("Sockets",l.length),h("div",{class:"tools"},search("Filter by address, port, user, process"),cap("socket.owner_process")&&h("span",{class:"mut"},cap("socket.owner_process"))),sockTable(l),H("Local (unix) sockets listening",(slow.unix||S.unix||[]).length),h("details",{class:"card"},h("summary",{},"Show list"),h("pre",{},(slow.unix||S.unix||[]).join("\n")))]},
+Disks(){const l=(slow.mounts||[]),r=l.filter(x=>x.category!=="pseudo").sort((a,b)=>b.notes.length-a.notes.length||a.mount.localeCompare(b.mount));return[H("Filesystems",r.length+", plus "+(l.length-r.length)+" kernel pseudo filesystems"),diskTable(r)]},
+Watch(){const w=S.watch,rm=(kind,value)=>h("button",{"data-k":"r"+value,onclick:act(()=>api("watch",{kind,value,remove:true}),"Removed")},"Remove"),add=(kind,k)=>act(async()=>{await api("watch",{kind,value:ui[k]});ui[k]=""},"Added")();
+  return[H("Files and folders you watch","any change raises an alert at the top"),form(()=>add("file","file"),field("file","~/project or /path/to/file"),h("button",{class:"pri"},"Watch file")),table([["Path",f=>f.path],["Status",f=>f.exists?h("span",{class:"good"},f.entries+(f.entries===1?" entry":" entries")):h("span",{class:"warn"},"missing"),"w"],["Note",f=>f.error,"p2"],["",f=>rm("file",f.path)]],w.files,{empty:"Nothing yet. Add a path above."}),
+    H("Programs you watch","start, stop and new connections raise an alert"),form(()=>add("proc","proc"),field("proc","name, part of the command, or pid:123"),h("button",{class:"pri"},"Watch program")),table([["Pattern",p=>p.spec],["Running",p=>p.running?h("span",{class:"good"},p.running+""):h("span",{class:"warn"},"no")],["CPU",p=>p.cpu+"%","n"],["Memory",p=>human(p.rss),"n"],["Connections",p=>p.connections.join("; "),"p2"],["",p=>rm("proc",p.spec)]],S.watched,{empty:"Nothing yet. Add a name above, or use the button in a process window."}),
+    H("Always watched","startup files, trusted keys, accounts"),table([["Path",f=>f.path],["Entries",f=>f.entries,"n"],["Level",f=>f.severity],["Note",f=>f.error,"p2"]],w.builtin),
+    w.muted.length?[H("Muted alerts"),table([["Key",k=>k],["",k=>h("button",{"data-k":"u"+k,onclick:act(()=>api("mute",{key:k,remove:true}),"Unmuted")},"Unmute")]],w.muted)]:""]},
+Alerts(){const l=S.alerts.filter(a=>hit(a.title+" "+a.detail+" "+a.category+" "+a.severity));return[h("div",{class:"tools"},search("Filter alerts"),h("button",{onclick:act(()=>api("ack",{id:"all"}))},"Mark all as seen")),alertTable(l)]},
+Software(){const s=slow.software;if(!s)return h("div",{class:"card mut"},"Scanning installed software, one moment.");const su=(slow.suid||[]),odd=su.filter(x=>x.packaged!==true||x.writable&&!x.mine),sv=slow.services||[];
+  return[h("div",{class:"tools"},search("Filter")),s.findings.length?[H("Worth a look"),table([["Finding",f=>h("span",{class:"warn"},f)]],s.findings)]:"",
+    H("Commands installed outside the package manager",s.custom_total+" of "+s.scanned+" checked"),table([["Name",c=>h("span",{class:"acc"},c.name)],["Path",c=>[c.path,c.target&&h("div",{class:"mut"},"→ "+c.target)]],["Owner",c=>c.owner,"p2"],["Changed",c=>full(c.mtime),"p2 w"],["Size",c=>human(c.size),"n p3"]],s.custom.filter(c=>hit(c.path))),
+    H("SUID programs",su.length+" in total, "+odd.length+" to check"),table([["Path",x=>x.path],["Mode",x=>x.mode,"w"],["Owner",x=>x.owner+":"+x.group,"p2"],["Origin",x=>x.writable&&!x.mine?h("span",{class:"bad"},"you can modify it!"):x.packaged===false?h("span",{class:"warn"},"not from a package"):x.packaged?"package":"unknown"]],su.filter(x=>hit(x.path))),
+    H("Applications and extensions",s.apps.length),table([["Kind",a=>a.kind],["Name",a=>a.name],["Path",a=>a.path,"p2"]],s.apps.filter(a=>hit(a.name))),H("Recent package activity"),table([["When",r=>r.when,"w"],["Action",r=>r.action],["Package",r=>r.name],["Version",r=>r.version,"p2"]],s.recent.filter(r=>hit(r.name)),{empty:cap("software.history")}),
+    H("Services",sv.length),table([["Name",x=>x.name],["State",x=>h("span",{class:x.active==="failed"?"bad":x.active==="active"?"good":"mut"},x.active+" ("+x.sub+")"),"w"],["Scope",x=>x.scope,"p2"],["Description",x=>x.desc,"p2"]],sv.filter(x=>hit(x.name)).sort((a,b)=>(b.active==="failed")-(a.active==="failed")||(b.active==="active")-(a.active==="active")||a.name.localeCompare(b.name)),{empty:cap("services")})]},
+Access(){const a=slow.access;if(!a)return h("div",{class:"card mut"},"Checking.");const yn=(b,c)=>h("span",{class:b?"good":"mut"},b?c:"-"),q=ui.access;
+  return[H("Can I use this path?"),form(act(async()=>{ui.access=await api("access?path="+encodeURIComponent(ui.path))}),field("path","/any/path"),h("button",{class:"pri"},"Check")),q&&h("div",{class:"card"},h("b",{class:"m"},q.path)," ",h("span",{class:"mut m"},q.owner),h("div",{},["read","write","exec"].map(k=>h("span",{class:q[k]?"good":"bad",style:"margin-right:14px"},(q[k]?"✓ ":"✗ ")+(k==="exec"?"run / enter":k)))),q.why.map(w=>h("div",{class:"mut"},w))),
+    H("What you can do","as "+a.user),table([["",x=>h("span",{class:x.allowed?"good":"bad"},x.allowed?"✓ yes":"✗ no"),"w"],["Ability",x=>x.name],["Why",x=>x.why]],a.abilities),H("Your groups"),table([["Group",g=>g.name],["Gives you",g=>g.meaning||h("span",{class:"mut"},"ordinary group")]],a.groups),
+    H("Places"),table([["R",p=>yn(p.read,"r")],["W",p=>yn(p.write,"w")],["X",p=>yn(p.exec,"x")],["Path",p=>p.path],["Owner",p=>p.owner,"p2"],["Why",p=>p.why.join("; "),"p2"]],a.paths),a.readable_homes.length?h("p",{class:"mut"},"Other homes open to you: "+a.readable_homes.join(", ")):"",
+    H("Limits"),table([["Limit",x=>x.what],["Value",x=>x.value]],a.limits),H("Kernel protections"),table([["Setting",k=>k.what],["Now",k=>h("span",{class:k.meaning.includes("weak")?"warn":""},k.meaning)],["Key",k=>k.key,"p2"]],slow.kernel),
+    H("Tools"),h("div",{class:"card m"},a.tools.map(t=>h("span",{class:t.path?"good":"mut",style:"margin-right:14px;display:inline-block"},(t.path?"✓ ":"✗ ")+t.name)))]},
+Activity(){return[H("Processes started and stopped"),h("div",{class:"tools"},search("Filter"),h("span",{class:"mut"},cap("short_lived_processes"))),table([["When",p=>clock(p.t),"w"],["Event",p=>h("span",{class:p.event==="start"?"good":"warn"},p.event)],["Pid",p=>p.pid,"n p2"],["User",p=>p.user,"p2"],["Command",p=>p.cmd||p.name]],[...S.proclog].reverse().filter(p=>hit(p.user+" "+p.cmd)),{empty:"Nothing started or stopped yet."}),
+    H("Login sessions"),table([["User",u=>u.user],["Terminal",u=>u.tty],["From",u=>u.host||"local"],["Since",u=>u.since?full(u.since):"","p2"]],slow.users,{empty:cap("users")||"No session is visible."}),H("USB devices"),table([["Name",u=>u.name],["Id",u=>u.id],["Port",u=>u.port,"p2"]],slow.usb,{empty:cap("usb")}),
+    H("Authentication log"),h("div",{class:"wrap"},h("pre",{},(slow.auth||[]).slice().reverse().join("\n")||cap("logs.authentication")||"No entry.")),H("System warnings"),h("div",{class:"wrap"},h("pre",{},(slow.logs||[]).slice().reverse().join("\n")||cap("logs.system")||"No entry."))]},
+Snapshots(){if(!ui.snaps){ui.snaps={items:[]};loadSnaps()}const l=ui.snaps.items,opt=(k,now)=>h("select",{"data-k":"d"+k,"aria-label":k==="a"?"Older":"Newer",style:"max-width:100%",onchange:e=>ui[k]=e.target.value},now&&h("option",{value:"now",selected:ui[k]==="now"},"now"),l.map(s=>h("option",{value:s.name,selected:ui[k]===s.name},full(s.time)+"  "+s.label)));
+  if(!ui.a&&l.length)ui.a=l[0].name;const d=ui.diff;
+  return[H("Compare","what changed between two moments"),l.length?h("div",{class:"tools"},opt("a"),"→",opt("b",true),h("button",{class:"pri",onclick:act(async()=>{ui.diff=await api("diff?a="+encodeURIComponent(ui.a)+"&b="+encodeURIComponent(ui.b))})},"Compare")):h("p",{class:"mut"},"Save a first snapshot with the button at the top."),
+    d&&[h("p",{class:"mut"},full(d.from)+" → "+full(d.to)),d.sections.length?d.sections.map(s=>h("div",{class:"card",style:"margin-bottom:10px"},h("h3",{},s.section),[["added","+","good"],["removed","−","bad"],["changed","~","warn"]].map(([k,c,z])=>s[k].map(x=>h("div",{class:"m "+z,style:"overflow-wrap:anywhere"},c+" "+x))))):h("div",{class:"card"},"No difference.")],
+    H("Saved snapshots",l.length+" in "+(ui.snaps.dir||"")),table([["When",s=>full(s.time),"w"],["Label",s=>s.label],["Size",s=>human(s.size),"n p2"],["",s=>h("button",{"data-k":"g"+s.name,onclick:act(async()=>{const u=URL.createObjectURL(await api("download?name="+encodeURIComponent(s.name)));h("a",{href:u,download:s.name}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)})},"Download")]],l,{empty:"No snapshot yet."})]},
+Doctor(){const C={ok:["good","✓ works"],partial:["warn","◐ partly"],unavailable:["bad","✗ not available"]};return[H("What this tool can and cannot see on this machine"),table([["Status",c=>h("span",{class:C[c.status][0]},C[c.status][1]),"w"],["Feature",c=>c.name],["Method",c=>c.method,"p2"],["Reason",c=>[c.reason,c.tried.filter(t=>t!==c.reason).map(t=>h("div",{class:"mut"},"tried "+t))]]],S.caps)]}
+};
+function procTable(l,sort){const me=slow.host.uid,net={},k=x=>sort?x:null;for(const s of S.sockets)if(s.pid)net[s.pid]=(net[s.pid]||0)+1;const w=new Set(S.watched.flatMap(x=>x.pids));
+  return table([["Pid",p=>p.pid,"n",k("pid")],["User",p=>h("span",{class:p.uid===me?"acc":p.uid?"":"warn"},p.user),"p2",k("user")],["State",p=>p.state,"p3"],["CPU",p=>h("span",{class:p.cpu>=80?"bad":p.cpu>=30?"warn":""},p.cpu.toFixed(1)+"%"),"n",k("cpu")],["Memory",p=>human(p.rss),"n",k("mem")],["Threads",p=>p.threads,"n p3"],["CPU time",p=>dur(p.time),"n p3",k("time")],["Started",p=>p.started?full(p.started):"","w p3",k("start")],["Net",p=>net[p.pid]||"","n p2"],["Command",p=>[w.has(p.pid)?"★ ":"",plink(p.pid,p.cmd||"["+p.name+"]")],"",k("name")]],l)}
+async function loadSnaps(){try{ui.snaps=await api("snapshots");render()}catch(e){toast(e.message,"warning")}}
+
+// --- loop
+function render(){if(!S)return;const f=document.activeElement,k=f&&f.dataset&&f.dataset.k,pos=k&&f.tagName==="INPUT"&&f.type!=="checkbox"?f.selectionStart:null;
+  const open=[...document.querySelectorAll("main details")].map(d=>d.open);
+  $("#main").replaceChildren(...[P[tab]()].flat(4).filter(x=>x&&x.nodeType));document.querySelectorAll("main details").forEach((d,i)=>d.open=!!open[i]);
+  if(k){const e=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(e){e.focus({preventScroll:true});if(pos!=null)try{e.setSelectionRange(pos,pos)}catch{}}}dirty=false}
+function nav(){const n=S?S.alerts.filter(a=>!a.acked&&!over(a)&&(a.watched||a.severity!=="info")).length:0;$("#nav").replaceChildren(...TABS.map(t=>h("button",{role:"tab","aria-selected":t===tab?"true":"false","data-t":t,onclick:()=>go(t)},t,t==="Alerts"&&n?h("b",{class:"bad"}," "+n):"")));document.title=(n?"("+n+") ":"")+"monitore"}
+function go(t){tab=t;ui.q="";store.set("tab",t);if(t==="Snapshots")ui.snaps=null;nav();render();scrollTo(0,0);const b=document.querySelector("nav [aria-selected=true]");b.focus({preventScroll:true});b.scrollIntoView({block:"nearest",inline:"center"})}
+function frame(){const o=slow.host;$("#host").textContent=`${o.user}@${o.hostname} · ${o.os} · up ${dur(S.uptime)}`;
+  const top=S.alerts.find(a=>!a.acked&&!over(a)&&(a.watched||a.severity!=="info")),b=$("#banner");b.className=top?top.severity==="info"?"warning":top.severity:"";if(top){b.firstElementChild.replaceChildren(h("b",{},(top.watched?"★ ":top.severity==="critical"?"⛔ ":"⚠ ")+top.title)," ",top.detail);b.dataset.id=top.id}
+  const ids=Math.max(0,...S.alerts.map(a=>a.id));if(lastId!=null)for(const a of S.alerts)if(a.id>lastId&&(a.watched||a.severity!=="info")){toast((a.watched?"★ ":"")+a.title+" - "+a.detail,a.severity);if(window.Notification&&Notification.permission==="granted"&&store.get("bell"))try{new Notification("monitore: "+a.title,{body:a.detail,tag:"m"+a.id})}catch{}}lastId=ids;
+  if(!document.activeElement.closest("nav"))nav();else document.title=document.title}
+let timer=0,busy=false;
+async function tick(now){clearTimeout(timer);if(busy){timer=setTimeout(()=>tick(now),150);return}busy=true;let wait=2000;
+  try{const since=hist.length?hist[hist.length-1].t:0,s=await api(`state?rev=${rev}&since=${since}`);if(s.slow){slow=s.slow}rev=s.rev;hist.push(...s.history);hist=hist.slice(-600);S=s;wait=Math.max(1000,s.interval*1000);$("#live").textContent=paused?"paused":"live · "+clock(s.time||Date.now()/1000);$("#live").className="mut";
+    if(s.time){frame();dirty=true}else wait=400;if(s.time&&(now||!paused&&!down&&!hover&&!String(getSelection())))render()}
+  catch(e){$("#live").textContent=e.code===401?"access key needed":"disconnected";$("#live").className="bad";if(e.code===401||!S)$("#main").replaceChildren(h("div",{class:"card"},e.code===401?"Open the exact link printed in the terminal. It carries the access key that keeps other users of this computer out.":"Cannot reach the monitor ("+e.message+"). Is it still running?"));wait=e.code===401?15000:3000}
+  busy=false;timer=setTimeout(tick,wait)}
+addEventListener("pointerdown",()=>down=true);addEventListener("pointerup",()=>setTimeout(()=>down=false,50));addEventListener("pointercancel",()=>down=false);
+$("#nav").addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)go(TABS[(TABS.indexOf(tab)+d+TABS.length)%TABS.length])});
+$("#pause").onclick=e=>{paused=!paused;e.target.textContent=paused?"Resume":"Pause";$("#live").textContent=paused?"paused":"live";if(!paused)render()};
+$("#snap").onclick=act(async()=>{const r=await api("snapshot",{label:"web"});toast("Saved "+r.name);if(tab==="Snapshots")await loadSnaps()});
+$("#bshow").onclick=()=>go("Alerts");$("#back").onclick=()=>act(()=>api("ack",{id:+$("#banner").dataset.id}))();
+const bell=$("#bell"),bl=()=>bell.textContent=store.get("bell")?"Notifications on":"Notify me";bl();
+bell.onclick=async()=>{if(store.get("bell"))store.set("bell","");else if(window.Notification&&await Notification.requestPermission()==="granted")store.set("bell","1");else toast("The browser did not allow notifications. Alerts still show here.","warning");bl()};
+const th=$("#theme");th.value=store.get("theme");const setT=()=>{th.value?document.documentElement.dataset.theme=th.value:delete document.documentElement.dataset.theme;store.set("theme",th.value);setA()};
+const AC={Blue:["#2370cd","#6aabf1"],Green:["#007a1a","#4cc95f"],Violet:["#6a4ce2","#a899f5"],Pink:["#b8326e","#f08ab4"],Amber:["#8a5a00","#fbb315"]},ac=$("#accent");for(const n in AC)ac.append(h("option",{},n));ac.value=AC[store.get("accent")]?store.get("accent"):"Blue";
+const mq=matchMedia("(prefers-color-scheme:dark)"),setA=()=>{const dk=th.value?th.value==="dark":mq.matches;document.documentElement.style.setProperty("--accent",AC[ac.value][+dk]);store.set("accent",ac.value)};
+th.onchange=setT;ac.onchange=setA;mq.onchange=setA;setT();nav();tick();
+</script>
+</body>
+</html>
