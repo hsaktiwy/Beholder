@@ -77,8 +77,3 @@ failed attempts are reported to the administrators.
 To add a feature, give `caps.attempt("name", [(method, function), ...])` the ways to get it, best first.
 
 Tests: `python3 -m unittest discover -s tests`
-
-## License
-
-Copyright (c) 2027 hsaktiwy. All rights reserved. This is not open source: no use, copy, change or
-redistribution without written permission. See [LICENSE](LICENSE).
